@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block page_title %}Live Office Overview{% endblock %}
+
+{% block content %}
+<div class="live-heading">
+  <div>
+    <div class="live-eyebrow">ZOO OFFICE MONITORING</div>
+    <h2>Welcome back, {{ session.username|title }} 👋</h2>
+    <p>Live environmental and office automation monitoring.</p>
+  </div>
+  <div class="connection-card">
+    <span id="connectionDot" class="connection-dot {{ 'connected' if online else 'disconnected' }}"></span>
+    <div>
+      <b id="connectionText">{{ 'ESP32 Connected' if online else 'Waiting for ESP32' }}</b>
+      <small id="lastUpdated">
+        {% if latest %}Last reading: {{ latest.recorded_at }}{% else %}No readings received yet{% endif %}
+      </small>
+    </div>
+  </div>
+</div>
+
+<div class="sensor-grid">
+  <div class="sensor-card temperature-card">
+    <div class="sensor-card-top">
+      <span>Temperature</span><span class="sensor-symbol">♨</span>
+    </div>
+    <div class="sensor-reading"><strong id="temperatureValue">{% if latest and latest.temperature is not none %}{{ "%.1f"|format(latest.temperature) }}{% else %}—{% endif %}</strong><span>°C</span></div>
+    <div class="sensor-description">DHT22 environmental sensor</div>
+    <div class="sensor-progress"><span id="temperatureBar" style="width: {% if latest and latest.temperature is not none %}{{ [latest.temperature / 50 * 100, 100]|min }}{% else %}0{% endif %}%"></span></div>
+  </div>
+
+  <div class="sensor-card humidity-card">
+    <div class="sensor-card-top">
+      <span>Humidity</span><span class="sensor-symbol">◌</span>
+    </div>
+    <div class="sensor-reading"><strong id="humidityValue">{% if latest and latest.humidity is not none %}{{ "%.1f"|format(latest.humidity) }}{% else %}—{% endif %}</strong><span>%</span></div>
+    <div class="sensor-description">DHT22 relative humidity</div>
+    <div class="sensor-progress"><span id="humidityBar" style="width: {% if latest and latest.humidity is not none %}{{ latest.humidity }}{% else %}0{% endif %}%"></span></div>
+  </div>
+
+  <div class="sensor-card distance-card">
+    <div class="sensor-card-top">
+      <span>Distance</span><span class="sensor-symbol">⌁</span>
+    </div>
+    <div class="sensor-reading"><strong id="distanceValue">{% if latest and latest.distance is not none %}{{ "%.1f"|format(latest.distance) }}{% else %}—{% endif %}</strong><span>cm</span></div>
+    <div class="sensor-description">HC-SR04 ultrasonic sensor</div>
+    <div class="sensor-foot" id="presenceValue">
+      {% if latest and latest.presence is not none %}
+        {{ 'Presence detected' if latest.presence else 'No presence detected' }}
+      {% else %}Waiting for presence data{% endif %}
+    </div>
+  </div>
+
+  <div class="sensor-card lighting-card">
+    <div class="sensor-card-top">
+      <span>Office lighting</span><span class="sensor-symbol">☼</span>
+    </div>
+    <div class="sensor-reading"><strong id="lightValue">{{ latest.light_state if latest and latest.light_state else (latest_light.state if latest_light else '—') }}</strong></div>
+    <div class="sensor-description">ESP32 relay status</div>
+    <div class="sensor-foot" id="lightDescription">Latest reported relay state</div>
+  </div>
+</div>
+
+<div class="dashboard-main-grid">
+  <section class="glass-panel trend-panel">
+    <div class="section-heading">
+      <div><h3>Environmental trends</h3><p>Latest 30 stored sensor readings</p></div>
+      <span class="live-tag"><i></i> LIVE DATA</span>
+    </div>
+    <div class="live-chart"><canvas id="trendChart"></canvas></div>
+    <div class="chart-caption">
+      <span><i class="chart-dot temp-dot"></i>Temperature (°C)</span>
+      <span><i class="chart-dot humidity-dot"></i>Humidity (%)</span>
+    </div>
+    <script id="chart-data" type="application/json">{{ chart_data|tojson }}</script>
+  </section>
+
+  <section class="glass-panel status-panel">
+    <div class="section-heading">
+      <div><h3>Office status</h3><p>Current monitoring summary</p></div>
+    </div>
+    <div class="status-detail">
+      <span class="status-detail-icon">⌁</span>
+      <div><b>ESP32 device</b><small>Zoo Office controller</small></div>
+      <span id="deviceStatus" class="live-status {{ 'is-online' if online else 'is-offline' }}">{{ 'ONLINE' if online else 'OFFLINE' }}</span>
+    </div>
+    <div class="status-detail">
+      <span class="status-detail-icon">♙</span>
+      <div><b>People count</b><small>Latest camera reading</small></div>
+      <strong id="peopleValue">{{ people.count_value if people else '—' }}</strong>
+    </div>
+    <div class="status-detail">
+      <span class="status-detail-icon">⚑</span>
+      <div><b>Open alerts</b><small>Require staff attention</small></div>
+      <strong id="alertValue">{{ alert_count }}</strong>
+    </div>
+    <div class="status-detail">
+      <span class="status-detail-icon">▤</span>
+      <div><b>Total sensor readings</b><small>Saved in database</small></div>
+      <strong>{{ reading_count }}</strong>
+    </div>
+    <a href="{{ url_for('monitoring') }}" class="dashboard-link">View sensor history →</a>
+  </section>
+</div>
+
+<div class="dashboard-bottom-grid">
+  <section class="glass-panel">
+    <div class="section-heading">
+      <div><h3>Recent alerts</h3><p>Latest system notifications</p></div>
+      <a href="{{ url_for('alerts') }}" class="dashboard-link">All alerts →</a>
+    </div>
+    {% for a in alerts %}
+    <div class="dashboard-alert">
+      <span class="alert-indicator {{ a.severity|lower }}"></span>
+      <div><b>{{ a.alert_type }}</b><small>{{ a.message }}</small></div>
+      <span class="alert-state">{{ a.status }}</span>
+    </div>
+    {% else %}
+    <div class="empty-state">No alerts recorded. Your alert list will appear here.</div>
+    {% endfor %}
+  </section>
+
+  <section class="glass-panel">
+    <div class="section-heading">
+      <div><h3>Monitoring modules</h3><p>Quick access to project features</p></div>
+    </div>
+    <a class="module-link" href="{{ url_for('monitoring') }}"><span>⌁</span><div><b>Sensor monitoring</b><small>Temperature, humidity and distance</small></div><i>→</i></a>
+    <a class="module-link" href="{{ url_for('lighting') }}"><span>☼</span><div><b>Office lighting</b><small>Relay and lighting events</small></div><i>→</i></a>
+    <a class="module-link" href="{{ url_for('people') }}"><span>♙</span><div><b>People monitoring</b><small>Camera-based people count</small></div><i>→</i></a>
+    <a class="module-link" href="{{ url_for('reports') }}"><span>▤</span><div><b>Reports</b><small>Review and export readings</small></div><i>→</i></a>
+  </section>
+</div>
+
+<div class="dashboard-footnote">
+  <b>Live monitoring:</b> Values are taken from the ESP32 API and stored in your SQLite database. Missing sensor values are shown as unavailable.
+</div>
+{% endblock %}

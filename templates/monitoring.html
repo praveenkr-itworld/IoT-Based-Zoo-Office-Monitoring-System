@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block page_title %}Enclosure monitoring{% endblock %}
+{% block content %}<div class="page-intro"><h2>Environmental readings</h2><p class="muted">Temperature, humidity, light level and device status recorded by sensors.</p></div>
+<div class="panel table-panel"><div class="panel-head"><div><h3>Sensor history</h3><p>Most recent 30 records</p></div><span class="pill green">DHT22 / LDR</span></div>
+<div class="table-scroll"><table><thead><tr><th>Device</th><th>Location</th><th>Temperature</th><th>Humidity</th><th>LDR value</th><th>Recorded at</th><th>Status</th></tr></thead><tbody>
+{% for r in readings %}<tr><td><b>{{ r.device_name or 'Device' }}</b></td><td>{{ r.location or '—' }}</td><td>{{ r.temperature if r.temperature is not none else '—' }} °C</td><td>{{ r.humidity if r.humidity is not none else '—' }}%</td><td>{{ r.ldr_value if r.ldr_value is not none else '—' }}</td><td>{{ r.recorded_at }}</td><td><span class="status good">{{ r.device_status or 'Unknown' }}</span></td></tr>{% else %}<tr><td colspan="7" class="empty">No sensor readings yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="note">Sensor readings are not animal-health diagnoses. Thresholds are configurable by an administrator in the full system.</div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Staff Login | ZooCare{% endblock %}
+{% block auth_content %}
+<div class="login-page"><div class="login-art"><div class="login-brand">ZOO<span>CARE</span></div><div class="art-copy"><span class="eyebrow">SMART ZOO OPERATIONS</span><h1>Every habitat.<br>One clear view.</h1><p>Monitor enclosure conditions, office occupancy, alerts and operational activity from one place.</p></div><div class="art-foot">IoT-Based Zoo Management System</div></div>
+<div class="login-side"><form class="login-card" method="post"><div class="mini-mark">Z</div><span class="eyebrow">STAFF PORTAL</span><h2>Welcome back</h2><p class="muted">Sign in to continue to your dashboard.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash error">{{ message }}</div>{% endfor %}{% endwith %}
+<label>Username</label><input name="username" placeholder="Enter your username" required autocomplete="username">
+<label>Password</label><input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+<button class="btn primary full" type="submit">Sign in <span>→</span></button><div class="demo-login"><b>Demo access</b><br>Username: <code>staff</code> &nbsp; Password: <code>staff123</code></div></form></div></div>
+{% endblock %}

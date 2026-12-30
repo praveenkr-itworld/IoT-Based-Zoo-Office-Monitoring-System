@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block page_title %}Overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Good day, {{ session.username|title }} <span>👋</span></h2><p class="muted">Here is the latest operational snapshot of your zoo.</p></div><div class="date-chip">◷ &nbsp; {{ now if now else "Live dashboard" }}</div></div>
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><span>Latest temperature</span><span class="stat-icon orange">♨</span></div><strong>{{ "%.1f"|format(latest.temperature) if latest and latest.temperature is not none else "—" }}<small>°C</small></strong><p>Enclosure reading</p></div>
+  <div class="stat-card"><div class="stat-top"><span>Humidity</span><span class="stat-icon blue">≈</span></div><strong>{{ latest.humidity if latest and latest.humidity is not none else "—" }}<small>%</small></strong><p>Latest DHT22 reading</p></div>
+  <div class="stat-card"><div class="stat-top"><span>People count</span><span class="stat-icon purple">♙</span></div><strong>{{ people.count_value if people else 0 }}</strong><p>Latest camera estimate</p></div>
+  <div class="stat-card"><div class="stat-top"><span>Open alerts</span><span class="stat-icon red">⚑</span></div><strong>{{ open_alerts }}</strong><p>Awaiting acknowledgement</p></div>
+</div>
+<div class="dashboard-grid">
+  <div class="panel chart-panel"><div class="panel-head"><div><h3>Environmental trends</h3><p>Recent temperature readings</p></div><span class="pill green">● Demo / stored data</span></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+  <script id="chart-data" type="application/json">{{ chart_data|default([])|tojson }}</script>
+  <div class="chart-legend"><span><i class="legend-dot temp"></i> Temperature (°C)</span><span><i class="legend-dot hum"></i> Humidity (%)</span></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Device status</h3><p>Registered monitoring devices</p></div><a href="{{ url_for('monitoring') }}" class="text-link">View readings →</a></div>
+    {% for d in devices %}<div class="device-row"><div class="device-symbol">⌁</div><div class="device-info"><b>{{ d.device_name }}</b><small>{{ d.device_type }} · {{ d.location }}</small></div><span class="status {{ 'good' if d.status == 'Online' else 'bad' }}">{{ d.status }}</span></div>{% endfor %}
+  </div>
+</div>
+<div class="lower-grid">
+  <div class="panel"><div class="panel-head"><div><h3>Recent alerts</h3><p>Review events requiring attention</p></div><a class="text-link" href="{{ url_for('alerts') }}">All alerts →</a></div>
+  {% for a in alerts %}<div class="alert-row"><span class="severity {{ a.severity|lower }}"></span><div class="alert-copy"><b>{{ a.alert_type }}</b><small>{{ a.message }}</small></div><span class="status {{ 'good' if a.status == 'Acknowledged' else 'warn' }}">{{ a.status }}</span></div>{% else %}<p class="empty">No alerts recorded.</p>{% endfor %}</div>
+  <div class="panel quick-panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Common staff tasks</p></div></div><a class="quick-link" href="{{ url_for('lighting') }}"><span class="quick-icon">☼</span><span><b>Office lighting</b><small>Check occupancy and override light</small></span><i>→</i></a><a class="quick-link" href="{{ url_for('people') }}"><span class="quick-icon">♙</span><span><b>People counting</b><small>View latest camera estimate</small></span><i>→</i></a><a class="quick-link" href="{{ url_for('reports') }}"><span class="quick-icon">▤</span><span><b>Export report</b><small>Download sensor history as CSV</small></span><i>→</i></a></div>
+</div>
+<div class="note"> <b>Prototype note:</b> Initial readings and device states are sample data. Live hardware values appear only after ESP32 / ESP32-CAM devices send data to the Flask API.</div>
+{% endblock %}

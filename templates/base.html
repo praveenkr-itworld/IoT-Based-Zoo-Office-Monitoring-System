@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Zoo Staff Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+{% if session.get('username') %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">Z</span><span>Zoo<span class="brand-light">Care</span><small>STAFF PORTAL</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">▦ <span>Overview</span></a>
+      <a class="{{ 'active' if request.endpoint == 'monitoring' else '' }}" href="{{ url_for('monitoring') }}">⌁ <span>Enclosure monitoring</span></a>
+      <a class="{{ 'active' if request.endpoint == 'lighting' else '' }}" href="{{ url_for('lighting') }}">☼ <span>Office lighting</span></a>
+      <a class="{{ 'active' if request.endpoint == 'people' else '' }}" href="{{ url_for('people') }}">♙ <span>People counting</span></a>
+      <a class="{{ 'active' if request.endpoint == 'alerts' else '' }}" href="{{ url_for('alerts') }}">⚑ <span>Alerts</span></a>
+      <a class="{{ 'active' if request.endpoint == 'reports' else '' }}" href="{{ url_for('reports') }}">▤ <span>Reports</span></a>
+    </nav>
+    <div class="sidebar-bottom"><div class="online-dot"></div><div><b>System prototype</b><small>Local dashboard</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">ZOO MANAGEMENT SYSTEM</span><h1>{% block page_title %}Overview{% endblock %}</h1></div>
+      <div class="user-area"><div class="avatar">{{ session.username[0]|upper }}</div><div><b>{{ session.username }}</b><small>Staff account</small></div><a class="logout" href="{{ url_for('logout') }}">Log out ↗</a></div>
+    </header>
+    <section class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    <footer>IoT-Based Zoo Management System <span>•</span> Staff dashboard prototype</footer>
+  </main>
+</div>
+{% else %}{% block auth_content %}{% endblock %}{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
